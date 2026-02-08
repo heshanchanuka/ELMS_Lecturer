@@ -1,118 +1,137 @@
 import React from 'react'
 import DashboardIcon from '@mui/icons-material/Dashboard';
-import MenuBookIcon from '@mui/icons-material/MenuBook';
+import ScienceIcon from '@mui/icons-material/Science';
 import PeopleIcon from '@mui/icons-material/People';
-import AssignmentIcon from '@mui/icons-material/Assignment';
-import BarChartIcon from '@mui/icons-material/BarChart';
-import SettingsIcon from '@mui/icons-material/Settings';
+import EventNoteIcon from '@mui/icons-material/EventNote';
+import FolderIcon from '@mui/icons-material/Folder';
+import PersonIcon from '@mui/icons-material/Person';
 import LogoutIcon from '@mui/icons-material/Logout';
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { AuthService } from '../../services/api'
 
 const Sidebar = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  
+  // Function to check if current path matches
+  const isActive = (path) => {
+    if (path === '/') {
+      return location.pathname === '/';
+    }
+    return location.pathname.startsWith(path);
+  };
+
+  const handleLogout = async () => {
+    await AuthService.logout();
+    navigate('/login');
+  };
+
+  // Menu items configuration
+  const menuItems = [
+    { path: '/', icon: <DashboardIcon sx={{ fontSize: 20 }} />, label: 'Dashboard', section: 'MAIN' },
+    { path: '/labsessions', icon: <ScienceIcon sx={{ fontSize: 20 }} />, label: 'Lab Sessions', section: 'MAIN' },
+    { path: '/students', icon: <PeopleIcon sx={{ fontSize: 20 }} />, label: 'Students', section: 'MAIN' },
+    { path: '/attendance', icon: <EventNoteIcon sx={{ fontSize: 20 }} />, label: 'Attendance', section: 'MAIN' },
+    { path: '/resources', icon: <FolderIcon sx={{ fontSize: 20 }} />, label: 'Resources', section: 'RESOURCES' },
+    { path: '/profile', icon: <PersonIcon sx={{ fontSize: 20 }} />, label: 'Settings', section: 'USER' },
+  ];
+
   return (
-    <div className="h-full bg-gray-50 flex flex-col p-4">
-      
-      {/* Profile Card */}
-      <div className="bg-gradient-to-br from-blue-600 to-purple-700 rounded-3xl p-6 mb-6 shadow-xl">
-        <div className="flex flex-col items-center text-center">
-          <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center mb-3 border-4 border-white/30">
-            <span className="text-white font-bold text-2xl">H</span>
-          </div>
-          <h2 className="font-bold text-white text-lg">Heshan</h2>
-          <p className="text-blue-100 text-sm">Super Admin</p>
-          <div className="mt-4 flex gap-2">
-            <div className="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full">
-              <p className="text-xs text-white font-medium">256 Courses</p>
-            </div>
-            <div className="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full">
-              <p className="text-xs text-white font-medium">1.2k Users</p>
-            </div>
-          </div>
-        </div>
+    <div className="h-full bg-white flex flex-col">
+    
+      {/* Header */}
+      <div className="px-6 py-8 border-b border-gray-100">
+        <p className="text-xs font-medium text-gray-400 uppercase tracking-widest mb-1">Welcome</p>
+        <h3 className="text-base font-semibold text-gray-900">Dr. Smith</h3>
+        <p className="text-sm text-gray-500">Senior Lecturer</p>
       </div>
 
-      {/* Menu Cards */}
-      <nav className="flex-1 space-y-3 overflow-y-auto">
-        
-        {/* Active Card */}
-        <div className="bg-white rounded-2xl shadow-lg border-2 border-blue-500 p-4 cursor-pointer transform transition-all duration-300 hover:scale-105">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-md">
-              <DashboardIcon className="text-white" />
-            </div>
-            <div>
-              <p className="font-bold text-gray-800">Dashboard</p>
-              <p className="text-xs text-gray-500">Overview & Stats</p>
-            </div>
+      {/* Navigation Menu */}
+      <nav className="flex-1 px-4 py-6 overflow-y-auto">
+        {/* MAIN Section */}
+        <div className="mb-8">
+          <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-2">
+            Menu
+          </p>
+          <div className="space-y-1">
+            {menuItems.filter(item => item.section === 'MAIN').map((item) => (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 ${
+                  isActive(item.path)
+                    ? 'bg-gray-900 text-white'
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                }`}
+              >
+                <span className={isActive(item.path) ? 'text-white' : 'text-gray-400'}>
+                  {item.icon}
+                </span>
+                <span className="text-sm font-medium">{item.label}</span>
+              </Link>
+            ))}
           </div>
         </div>
 
-        {/* Regular Cards */}
-        <div className="bg-white rounded-2xl shadow-md p-4 cursor-pointer transform transition-all duration-300 hover:shadow-lg hover:scale-105">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center">
-              <MenuBookIcon className="text-gray-600" />
-            </div>
-            <div>
-              <p className="font-bold text-gray-800">Courses</p>
-              <p className="text-xs text-gray-500">Manage content</p>
-            </div>
+        {/* RESOURCES Section */}
+        <div className="mb-8">
+          <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-2">
+            Resources
+          </p>
+          <div className="space-y-1">
+            {menuItems.filter(item => item.section === 'RESOURCES').map((item) => (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 ${
+                  isActive(item.path)
+                    ? 'bg-gray-900 text-white'
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                }`}
+              >
+                <span className={isActive(item.path) ? 'text-white' : 'text-gray-400'}>
+                  {item.icon}
+                </span>
+                <span className="text-sm font-medium">{item.label}</span>
+              </Link>
+            ))}
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-md p-4 cursor-pointer transform transition-all duration-300 hover:shadow-lg hover:scale-105">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center">
-              <PeopleIcon className="text-gray-600" />
-            </div>
-            <div>
-              <p className="font-bold text-gray-800">Students</p>
-              <p className="text-xs text-gray-500">User management</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl shadow-md p-4 cursor-pointer transform transition-all duration-300 hover:shadow-lg hover:scale-105">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center">
-              <AssignmentIcon className="text-gray-600" />
-            </div>
-            <div>
-              <p className="font-bold text-gray-800">Assignments</p>
-              <p className="text-xs text-gray-500">Tasks & grades</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl shadow-md p-4 cursor-pointer transform transition-all duration-300 hover:shadow-lg hover:scale-105">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center">
-              <BarChartIcon className="text-gray-600" />
-            </div>
-            <div>
-              <p className="font-bold text-gray-800">Analytics</p>
-              <p className="text-xs text-gray-500">Reports & insights</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl shadow-md p-4 cursor-pointer transform transition-all duration-300 hover:shadow-lg hover:scale-105">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center">
-              <SettingsIcon className="text-gray-600" />
-            </div>
-            <div>
-              <p className="font-bold text-gray-800">Settings</p>
-              <p className="text-xs text-gray-500">Preferences</p>
-            </div>
+        {/* USER Section */}
+        <div className="mb-8">
+          <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-2">
+            Account
+          </p>
+          <div className="space-y-1">
+            {menuItems.filter(item => item.section === 'USER').map((item) => (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 ${
+                  isActive(item.path)
+                    ? 'bg-gray-900 text-white'
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                }`}
+              >
+                <span className={isActive(item.path) ? 'text-white' : 'text-gray-400'}>
+                  {item.icon}
+                </span>
+                <span className="text-sm font-medium">{item.label}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </nav>
 
       {/* Logout Button */}
-      <div className="mt-4">
-        <button className="w-full bg-red-50 hover:bg-red-100 text-red-600 rounded-2xl p-4 flex items-center justify-center gap-3 transition-all duration-300 font-semibold">
-          <LogoutIcon />
-          <span>Logout</span>
+      <div className="px-4 py-4 border-t border-gray-100">
+        <button 
+          onClick={handleLogout}
+          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-all duration-150 w-full"
+        >
+          <LogoutIcon sx={{ fontSize: 20 }} className="text-gray-400" />
+          <span className="text-sm font-medium">Logout</span>
         </button>
       </div>
     </div>
